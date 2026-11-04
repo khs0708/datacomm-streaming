@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+results/*.csv
+sender/test_original_frame.jpg
+sender/test_reconstructed_frame.jpg
