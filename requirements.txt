@@ -1,0 +1,5 @@
+pyaudio
+opencv-python
+numpy
+PyQt6
+pyqtgraph
