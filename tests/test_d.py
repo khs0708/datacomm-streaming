@@ -211,7 +211,7 @@ def jb_conceal():
         first = out[3][0]
         assert first == (blk(3) if mode == 'repeat' else b'\x00' * 320)
         assert out[4][0] == b'\x00' * 320          # 반복은 1회만
-        assert out[3][1] == 60_000_000             # 채움 블록도 시각이 20ms 씩 증가
+        assert out[3][1] == 60_000_000             # 채움 블록도 시각이 20ms씩 증가
         st = jb.stats()
         assert st['gaps'] == 1 and st['concealed'] == 2 and st['repeated'] == (1 if mode == 'repeat' else 0)
 
