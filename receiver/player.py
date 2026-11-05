@@ -30,7 +30,7 @@ class PlaybackThread(threading.Thread):
     """지터 버퍼에서 20ms 블록을 꺼내 스피커로 보낸다.
 
     sleep 타이머를 쓰지 않는다. stream.write()는 장치가 소리를 소비하는 속도에 맞춰 막히므로
-    오디오 장치의 박자가 곧 재생 타이머가 된다(계획서 리스크 표의 대응 방안).
+    오디오 장치의 박자가 곧 재생 타이머가 된다.
     on_block(capture_ts, kind) 콜백으로 지금 재생 중인 블록의 캡처 시각을 알려 준다(A/V 동기화용).
     """
 
