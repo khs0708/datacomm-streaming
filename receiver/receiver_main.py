@@ -6,6 +6,10 @@
     python receiver/receiver_main.py --delay-ms 100 --conceal repeat
     python receiver/receiver_main.py --no-speaker --no-video
 종료는 영상 창에서 q 또는 Ctrl+C. 결과는 results/rx_metrics.csv 에 1초마다 한 줄씩 쌓인다.
+
+대시보드에서는 run()을 스레드로 실행해서 쓴다.
+on_ready로 지터 버퍼(jb)를 받고, on_metrics로 1초마다 지표, on_frame으로 영상 프레임을 받는다.
+on_frame을 넘기면 OpenCV 창은 띄우지 않고, stop.set()으로 종료한다.
 """
 import argparse
 import os
@@ -17,13 +21,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from protocol import MEDIA_AUDIO, MEDIA_VIDEO, MEDIA_TIME_REP, UDP_PORT, flags_cond  # noqa: E402
-from udp_receiver import (create_receiver_socket, receive_packet, parse_packet,  # noqa: E402
+from protocol import MEDIA_AUDIO, MEDIA_VIDEO, MEDIA_TIME_REP, UDP_PORT, flags_cond
+from udp_receiver import (create_receiver_socket, receive_packet, parse_packet,
                           DuplicateFilter, VideoAssembler)
-from jitter_buffer import JitterBuffer  # noqa: E402
-from clock_sync import ClockSync  # noqa: E402
-from quality import QualityMonitor, MetricsLogger  # noqa: E402
-from av_sync import VideoSync, suggest_delay_ms  # noqa: E402
+from jitter_buffer import JitterBuffer
+from clock_sync import ClockSync
+from quality import QualityMonitor, MetricsLogger
+from av_sync import VideoSync, suggest_delay_ms
 
 
 class FakeSpeaker:
@@ -56,7 +60,7 @@ def open_output(use_speaker):
     return player, None, FakeSpeaker()
 
 
-def parse_args():
+def parse_args(argv=None):
     p = argparse.ArgumentParser(description='수신 프로그램 (C + D)')
     p.add_argument('--buffer', choices=['on', 'off'], default='on', help='지터 버퍼 ON/OFF')
     p.add_argument('--delay-ms', type=int, default=60, help='지터 버퍼 목표 지연 (기본 60ms)')
@@ -71,19 +75,17 @@ def parse_args():
     p.add_argument('--no-speaker', action='store_true', help='스피커 대신 가짜 출력 사용')
     p.add_argument('--no-video', action='store_true', help='영상 창을 띄우지 않음')
     p.add_argument('--quiet', action='store_true', help='1초마다 출력하지 않음')
-    return p.parse_args()
+    return p.parse_args(argv)
 
 
 def fmt(v, unit=''):
     return '-' if v == '' or v is None else f'{v}{unit}'
 
 
-def main():
-    args = parse_args()
-
+def run(args, on_ready=None, on_metrics=None, on_frame=None, stop=None):
     player, pa, out = open_output(not args.no_speaker)
     cv2 = None
-    if not args.no_video:
+    if not args.no_video and on_frame is None:
         import cv2
 
     sock = create_receiver_socket(args.port)
@@ -102,6 +104,8 @@ def main():
     pt = player.PlaybackThread(jb, out, on_block=on_block)
     pt.start()
     clock.start()
+    if on_ready is not None:
+        on_ready(jb)
 
     cond, prev_cond, seg = None, None, 0
     recent = []         # --auto-delay 에서 쓰는 최근 5초 값
@@ -111,7 +115,7 @@ def main():
     print('[수신] 송신 프로그램을 켜면 시작됩니다. 종료는 q 또는 Ctrl+C')
 
     try:
-        while True:
+        while stop is None or not stop.is_set():
             got = receive_packet(sock)
             if got:
                 data, addr = got
@@ -141,7 +145,9 @@ def main():
             frame, skew = vsync.pick(audio_ts[0])
             if frame is not None:
                 qm.record_video_shown(skew)
-                if cv2 is not None:
+                if on_frame is not None:
+                    on_frame(frame)
+                elif cv2 is not None:
                     cv2.imshow('receiver', cv2.resize(frame, (640, 480),
                                                       interpolation=cv2.INTER_NEAREST))
 
@@ -155,6 +161,8 @@ def main():
                 last_snap = t
                 row = qm.snapshot(jb.stats(), cond_id=cond or 0, seg=seg)
                 logger.write(row)
+                if on_metrics is not None:
+                    on_metrics(row)
                 if not args.quiet:
                     print(f"[조건 {row['cond_id']:>2} 구간 {row['seg']:>2}] "
                           f"손실 {row['loss_pct']:>5}%  지연 {fmt(row['delay_ms'], 'ms'):>8}  "
@@ -202,6 +210,10 @@ def main():
     print(f"  영상: 완성 {vasm.frames_complete}, 채워서 표시 {vasm.frames_filled}, "
           f"늦어서 버림 {vasm.frames_dropped}, 화면 표시 {vsync.shown}")
     print(f"  시계 offset: {round(clock.offset_ns / 1e3)}µs (같은 PC면 0 근처)")
+
+
+def main():
+    run(parse_args())
 
 
 if __name__ == '__main__':
