@@ -1,6 +1,6 @@
 import struct
 
-# ── 패킷 규약 ── (B가 작성한 sender/protocol.py와 동일해야 함)
+# 패킷 규약 (sender/protocol.py, receiver/protocol.py 동일)
 # 미디어종류, 플래그, 시퀀스, 캡처시각, 송신시각, 프레임번호, 조각번호, 전체조각수
 HEADER_FORMAT = '!BBIQQIHH'
 HEADER_SIZE = struct.calcsize(HEADER_FORMAT)
@@ -33,13 +33,13 @@ def flags_version(flags):
     return flags >> 6
 
 
-# ── 음성 규약 (8kHz, 16bit, mono, 20ms) ──
+# 음성 규약 (8kHz, 16bit, mono, 20ms)
 AUDIO_RATE = 8000
 AUDIO_BLOCK_MS = 20
 AUDIO_BLOCK_SAMPLES = 160
 AUDIO_BLOCK_BYTES = 320
 
-# ── 영상 규약 ──
+# 영상 규약
 VIDEO_W = 320
 VIDEO_H = 240
 VIDEO_FPS = 15
