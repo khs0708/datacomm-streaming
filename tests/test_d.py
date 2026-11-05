@@ -377,6 +377,10 @@ def quality_metrics():
     tot = qm.totals()
     assert tot['expected'] == 100 and tot['received'] == 95
     assert jitter_induced_blocks(12, 5) == 7 and jitter_induced_blocks(3, 5) == 0
+    q2 = QualityMonitor(clock=lambda: t[0])
+    for s in [1, 0, 2, 3]:                         # 1번이 0번보다 먼저 도착
+        q2.record_audio(s, 0, 0)
+    assert q2.totals()['loss_pct'] == 0.0 and q2.snapshot()['loss_pct'] == 0.0
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, 'r', 'm.csv')
         lg = MetricsLogger(p)
