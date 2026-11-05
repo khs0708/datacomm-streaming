@@ -9,9 +9,7 @@ class VideoSync:
     pick(audio_ts_ns): 지금 재생 중인 음성 블록의 캡처 시각 이전(look_ahead_ms 만큼은 이후도 허용)인
                        프레임 중 가장 최신 것을 고른다. 그보다 오래된 프레임은 버린다.
     skew_ms = 음성 캡처 시각 - 영상 캡처 시각. 양수면 영상이 소리보다 늦다.
-    ITU-R BT.1359 허용 범위: 소리가 영상보다 45ms 넘게 앞서면(skew > +45) 안 되고,
-    125ms 넘게 늦어도(skew < -125) 안 된다. 15fps는 프레임 간격이 약 67ms라서 look_ahead_ms를 0에서
-    올려 보며 skew가 범위 안에 들어오는지 실험으로 정한다.
+    허용 범위는 -125 ~ +45ms (ITU-R BT.1359). look_ahead_ms는 0부터 올려 보면서 실험으로 정한다.
     """
 
     def __init__(self, look_ahead_ms=0, max_lag_ms=300, max_frames=30):
