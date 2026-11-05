@@ -41,6 +41,10 @@ class QualityMonitor:
             if self._base is None:
                 self._base = seq
                 self._snap_max = seq - 1
+            elif seq < self._base:              # 첫 패킷보다 앞 번호가 늦게 온 경우
+                if self._snap_max == self._base - 1:
+                    self._snap_max = seq - 1
+                self._base = seq
             self._max_seq = seq if self._max_seq is None else max(self._max_seq, seq)
             self._rx_total += 1
             self._snap_rx += 1
