@@ -7,17 +7,16 @@ from protocol import HEADER_FORMAT, HEADER_SIZE, MEDIA_TIME_REQ, MEDIA_TIME_REP,
 
 
 class ClockSync:
-    """두 노트북의 시계 차이(offset) 측정 — NTP와 같은 4-시각 방식.
+    """두 노트북의 시계 차이(offset) 측정. NTP와 같은 4-시각 방식.
 
     수신 PC가 1초마다 요청을 보낸다.
       t1 : 수신 PC가 요청을 보낸 시각      (수신 PC 시계)
       t2 : 송신 PC가 요청을 받은 시각      (송신 PC 시계)
       t3 : 송신 PC가 답장을 보낸 시각      (송신 PC 시계)
       t4 : 수신 PC가 답장을 받은 시각      (수신 PC 시계)
-    offset = ((t2-t1) + (t3-t4)) / 2   → (송신 PC 시계 - 수신 PC 시계)
+    offset = ((t2-t1) + (t3-t4)) / 2   (송신 PC 시계 - 수신 PC 시계)
     최근 window개 중 왕복 시간(rtt)이 가장 짧은 값을 쓴다.
-    단방향 지연 = 받은 시각 - (보낸 시각 - offset)
-      (계획서의 '받은 시각 - (보낸 시각 + θ)'에서 θ는 부호가 반대인 '수신 - 송신'으로 정의한 값이다)
+    단방향 지연 = 받은 시각 - (보낸 시각 - offset)   (계획서의 θ와 부호가 반대)
     시각은 모두 time.perf_counter_ns()로 잰다.
     """
 
