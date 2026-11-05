@@ -149,7 +149,7 @@ def main():
         print(f"  버퍼 {r['buffer']}  실측손실 {r['loss']:>5}%  지터 {r['jitter']:>6}ms"
               f"  지연 {r['delay']:>6}ms"
               f"  끊김 {r['gaps']:>3}  채움블록 {r['concealed']:>3}  지터끊김 {r['jit_gap']:>3}"
-              f"  늦음 {r['late']:>3}  뒤바뀜 {r['reordered']:>3}  offset {r['offset_us']}µs")
+              f"  늦음 {r['late']:>3}  뒤바뀜 {r['reordered']:>3}  offset {r['offset_us']}us")
 
 
 if __name__ == '__main__':
