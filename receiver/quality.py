@@ -5,7 +5,7 @@ import time
 
 FIELDS = ['t_s', 'cond_id', 'seg', 'buffer', 'jb_delay_ms', 'conceal', 'recv_audio', 'loss_pct',
           'delay_ms', 'jitter_ms', 'fps', 'skew_ms', 'gaps', 'concealed', 'late_dropped',
-          'overflow_dropped', 'depth']
+          'overflow_dropped', 'depth', 'reordered']
 
 
 class QualityMonitor:
@@ -86,7 +86,7 @@ class QualityMonitor:
             self._last = now
         s = jb_stats or {}
         for k in ('buffer', 'conceal', 'gaps', 'concealed', 'late_dropped',
-                  'overflow_dropped', 'depth'):
+                  'overflow_dropped', 'depth', 'reordered'):
             row[k] = s.get(k, '')
         row['jb_delay_ms'] = s.get('delay_ms', '')     # 지터 버퍼 설정값 (delay_ms는 네트워크 지연)
         return row
